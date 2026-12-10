@@ -22,11 +22,11 @@
                     <box id="page-welcome" class="empty-state">
                         <icon name="multimedia-photo-viewer" size="64" class="empty-icon"/>
                         <label class="empty-title">No Image Open</label>
-                        <label class="empty-subtitle">Open a PNG, GVEC v1 graphic, or .app icon from storage.</label>
+                        <label class="empty-subtitle">Open a PNG, VEX v1 graphic, or .app icon from storage.</label>
                         <box class="row tight format-chips">
                             <label class="format-chip">PNG</label>
-                            <label class="format-chip">GVEC</label>
-                            <label class="format-chip">GVECB</label>
+                            <label class="format-chip">VEX</label>
+                            <label class="format-chip">VEXB</label>
                             <label class="format-chip">.APP</label>
                         </box>
                         <box class="row tight empty-actions">
@@ -41,7 +41,7 @@
                             <box class="stage-center">
                                 <box id="artwork-frame" class="artwork-frame checkerboard-dark">
                                     <vector id="media-canvas" class="zoom-256 hidden" width="256" height="256"/>
-                                    <vector id="bundle-artwork" class="zoom-256 hidden" src="icon.gvec" width="256" height="256"/>
+                                    <vector id="bundle-artwork" class="zoom-256 hidden" src="icon.vex" width="256" height="256"/>
                                     <icon id="pack-artwork" class="zoom-256 hidden" name="multimedia-photo-viewer" size="256"/>
                                 </box>
                             </box>
@@ -70,7 +70,7 @@
                     <box class="row inspector-header">
                         <label class="inspector-title">Image Properties</label>
                         <box class="row tight">
-                            <label id="prop-format-pill" class="format-chip">GVEC</label>
+                            <label id="prop-format-pill" class="format-chip">VEX</label>
                             <button id="btn-info-close" class="viewer-icon-btn inspector-close-btn" icon="window-close-symbolic" tooltip="Close Properties (Esc)" on-click="on_close_info"/>
                         </box>
                     </box>

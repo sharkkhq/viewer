@@ -1,5 +1,5 @@
 -- ImageViewer.app controller (Kahlua Lua 5.5)
--- Dark-first elementary OS 8 studio viewer for PNG, GVEC v1, and .app icons.
+-- Dark-first elementary OS 8 studio viewer for PNG, VEX v1, and .app icons.
 -- Uses strictly freestanding Kahlua stdlib (no table.sort, string.byte, string.format).
 
 local ZOOM_STEPS = {
@@ -20,20 +20,20 @@ local FIT_PNG_MAX_IDX   = 8  -- 384 pt comfortable fit inside 900x620 canvas
 local FIT_VEC_SMALL_IDX = 7  -- 256 pt crisp vector presentation for icon canvases
 local FIT_VEC_LARGE_IDX = 8  -- 384 pt for larger vector artboards
 
--- Built-in curated elementary GVEC v1 system icon showcase (explicit mode)
+-- Built-in curated elementary VEX v1 system icon showcase (explicit mode)
 local SHOWCASE_ITEMS = {
-    { name = "icon.gvec",                          title = "Image Viewer",         kind = "bundle", icon = "multimedia-photo-viewer"     },
-    { name = "multimedia-photo-viewer.gvec",       title = "Photos & Media",       kind = "icon",   icon = "multimedia-photo-viewer"     },
-    { name = "preferences-desktop-wallpaper.gvec", title = "Desktop Wallpaper",    kind = "icon",   icon = "preferences-desktop-wallpaper" },
-    { name = "preferences-desktop-display.gvec",   title = "Display Calibration",  kind = "icon",   icon = "preferences-desktop-display" },
-    { name = "accessories-calculator.gvec",        title = "Calculator",           kind = "icon",   icon = "accessories-calculator"      },
-    { name = "accessories-text-editor.gvec",       title = "Code Editor",          kind = "icon",   icon = "accessories-text-editor"     },
-    { name = "utilities-terminal.gvec",            title = "Terminal",             kind = "icon",   icon = "utilities-terminal"          },
-    { name = "system-file-manager.gvec",           title = "Files",                kind = "icon",   icon = "system-file-manager"         },
-    { name = "preferences-system.gvec",            title = "System Settings",      kind = "icon",   icon = "preferences-system"          },
-    { name = "multitasking-view.gvec",             title = "Multitasking View",    kind = "icon",   icon = "multitasking-view"           },
-    { name = "applications-development.gvec",      title = "Developer Showcase",   kind = "icon",   icon = "applications-development"    },
-    { name = "system-software-install.gvec",       title = "Software Bundles",     kind = "icon",   icon = "system-software-install"     }
+    { name = "icon.vex",                          title = "Image Viewer",         kind = "bundle", icon = "multimedia-photo-viewer"     },
+    { name = "multimedia-photo-viewer.vex",       title = "Photos & Media",       kind = "icon",   icon = "multimedia-photo-viewer"     },
+    { name = "preferences-desktop-wallpaper.vex", title = "Desktop Wallpaper",    kind = "icon",   icon = "preferences-desktop-wallpaper" },
+    { name = "preferences-desktop-display.vex",   title = "Display Calibration",  kind = "icon",   icon = "preferences-desktop-display" },
+    { name = "accessories-calculator.vex",        title = "Calculator",           kind = "icon",   icon = "accessories-calculator"      },
+    { name = "accessories-text-editor.vex",       title = "Code Editor",          kind = "icon",   icon = "accessories-text-editor"     },
+    { name = "utilities-terminal.vex",            title = "Terminal",             kind = "icon",   icon = "utilities-terminal"          },
+    { name = "system-file-manager.vex",           title = "Files",                kind = "icon",   icon = "system-file-manager"         },
+    { name = "preferences-system.vex",            title = "System Settings",      kind = "icon",   icon = "preferences-system"          },
+    { name = "multitasking-view.vex",             title = "Multitasking View",    kind = "icon",   icon = "multitasking-view"           },
+    { name = "applications-development.vex",      title = "Developer Showcase",   kind = "icon",   icon = "applications-development"    },
+    { name = "system-software-install.vex",       title = "Software Bundles",     kind = "icon",   icon = "system-software-install"     }
 }
 
 -- ---- Application State ----
@@ -239,7 +239,7 @@ local function is_supported_entry(ent, allow_hidden)
     if ent.is_dir then
         return false
     end
-    return ext == "png" or ext == "jpg" or ext == "jpeg" or ext == "qoi" or ext == "gvec" or ext == "gvecb"
+    return ext == "png" or ext == "jpg" or ext == "jpeg" or ext == "qoi" or ext == "vex" or ext == "vexb"
 end
 
 local function format_int_commas(n)
@@ -321,7 +321,7 @@ local function compute_fit_zoom_idx()
         end
         return FIT_PNG_MAX_IDX
     end
-    -- GVEC v1 vectors & .app icons scale analytically at full Retina clarity
+    -- VEX v1 vectors & .app icons scale analytically at full Retina clarity
     if span > ZOOM_STEPS[FIT_VEC_SMALL_IDX].size then
         return FIT_VEC_LARGE_IDX
     end
@@ -454,7 +454,7 @@ local function update_inspector()
         ui_set_text("prop-pos", pos_str)
 
         ui_set_disabled("btn-prop-copy", false)
-        if last_error.ext == "gvec" then
+        if last_error.ext == "vex" then
             ui_remove_class("btn-prop-code", "hidden")
         else
             ui_add_class("btn-prop-code", "hidden")
@@ -477,10 +477,10 @@ local function update_inspector()
         if sc == nil then
             return
         end
-        ui_set_text("prop-format-pill", "GVEC")
+        ui_set_text("prop-format-pill", "VEX")
         ui_set_text("prop-name", sc.name)
-        ui_set_text("prop-path", "System Icon Pack (icons.gvp)")
-        ui_set_text("prop-format", "GVEC v1 Linear-Light Vector")
+        ui_set_text("prop-path", "System Icon Pack (icons.vpk)")
+        ui_set_text("prop-format", "VEX v1 Linear-Light Vector")
         ui_set_text("prop-dims", "64 × 64 pt")
         ui_set_text("prop-size", "Shared RO Asset")
         ui_set_text("prop-zoom", zoom_str)
@@ -505,7 +505,7 @@ local function update_inspector()
         ui_set_text("prop-pos", pos_str)
 
         ui_set_disabled("btn-prop-copy", false)
-        if active_media.ext == "gvec" then
+        if active_media.ext == "vex" then
             ui_remove_class("btn-prop-code", "hidden")
         else
             ui_add_class("btn-prop-code", "hidden")
@@ -609,7 +609,7 @@ local function render_canvas_view()
         end
 
         ui_set_text("hdr-title", sc.name)
-        ui_set_text("hdr-badge", "GVEC v1 · 64×64 · " .. pct_str)
+        ui_set_text("hdr-badge", "VEX v1 · 64×64 · " .. pct_str)
         ui_remove_class("hdr-badge", "hidden")
     end
 
@@ -653,7 +653,7 @@ local function show_error_state(path, base, ext, title, detail)
     ui_set_text("err-title", title)
     ui_set_text("err-detail", detail)
 
-    if ext == "gvec" then
+    if ext == "vex" then
         ui_remove_class("btn-err-code", "hidden")
     else
         ui_add_class("btn-err-code", "hidden")
@@ -708,22 +708,22 @@ local function make_error_copy(base, ext)
     if ext == "png" or ext == "jpg" or ext == "jpeg" or ext == "qoi" then
         return "Unable to Decode Image",
                "“" .. base .. "” appears damaged, truncated, or exceeds viewer limits."
-    elseif ext == "gvec" or ext == "gvecb" then
-        return "Invalid GVEC v1 Graphic",
-               "“" .. base .. "” could not be parsed as valid GVEC v1 vector artwork."
+    elseif ext == "vex" or ext == "vexb" then
+        return "Invalid VEX v1 Graphic",
+               "“" .. base .. "” could not be parsed as valid VEX v1 vector artwork."
     elseif ext == "app" then
         return "Unable to Open App Icon",
-               "“" .. base .. "” does not contain a readable GVEC v1 icon."
+               "“" .. base .. "” does not contain a readable VEX v1 icon."
     end
     return "Unsupported File Format",
-           "“" .. base .. "” is not a supported PNG, JPEG, QOI, GVEC v1, or .app image file."
+           "“" .. base .. "” is not a supported PNG, JPEG, QOI, VEX v1, or .app image file."
 end
 
 local function build_media_record(path, dir, base, ext, res, fallback_bytes)
     local is_png = (res.kind == "png")
-    local format_short = "GVEC v1"
-    local format_long = "GVEC v1 Text Vector"
-    local pill = "GVEC"
+    local format_short = "VEX v1"
+    local format_long = "VEX v1 Text Vector"
+    local pill = "VEX"
     local unit = "pt"
 
     if is_png then
@@ -743,13 +743,13 @@ local function build_media_record(path, dir, base, ext, res, fallback_bytes)
         unit = "px"
     elseif ext == "app" then
         format_short = ".APP"
-        format_long = "App Bundle Icon (GVEC v1)"
+        format_long = "App Bundle Icon (VEX v1)"
         pill = ".APP"
         unit = "pt"
-    elseif ext == "gvecb" then
-        format_short = "GVECB"
-        format_long = "GVEC v1 Binary Vector"
-        pill = "GVECB"
+    elseif ext == "vexb" then
+        format_short = "VEXB"
+        format_long = "VEX v1 Binary Vector"
+        pill = "VEXB"
         unit = "pt"
     end
 
@@ -763,7 +763,7 @@ local function build_media_record(path, dir, base, ext, res, fallback_bytes)
         dir = dir,
         name = base,
         ext = ext,
-        media_kind = res.kind or "gvec",
+        media_kind = res.kind or "vex",
         format_short = format_short,
         format_long = format_long,
         pill = pill,
@@ -1058,7 +1058,7 @@ function on_reload()
 end
 
 function on_open_in_code()
-    if source_mode ~= "folder" or active_ext() ~= "gvec" then
+    if source_mode ~= "folder" or active_ext() ~= "vex" then
         return
     end
     ui_launch_app("/Applications/Code.app")
@@ -1074,7 +1074,7 @@ end
 function on_open_menu()
     local has_canvas = (view_mode == "canvas")
     local has_file = (source_mode == "folder" and active_path() ~= nil)
-    local is_gvec_text = (source_mode == "folder" and active_ext() == "gvec")
+    local is_vex_text = (source_mode == "folder" and active_ext() == "vex")
     local can_zoom_in = has_canvas and (zoom_idx < #ZOOM_STEPS)
     local can_zoom_out = has_canvas and (zoom_idx > 1)
 
@@ -1102,7 +1102,7 @@ function on_open_menu()
         { separator = true },
         { id = "copy_path", label = "Copy File Path",      icon = "edit-copy-symbolic",               accel = "Ctrl+Shift+C", disabled = (view_mode == "welcome") },
         { id = "icons",     label = "Browse System Icons", icon = "image-x-generic-symbolic" },
-        { id = "open_code", label = "Open in Code",        icon = "accessories-text-editor-symbolic", accel = "Ctrl+E",       disabled = not is_gvec_text },
+        { id = "open_code", label = "Open in Code",        icon = "accessories-text-editor-symbolic", accel = "Ctrl+E",       disabled = not is_vex_text },
         { id = "files",     label = "Show in Files",       icon = "folder-open-symbolic",                                     disabled = not has_file },
         { id = "close",     label = "Close Window",        icon = "window-close-symbolic",            accel = "Ctrl+W" }
     }, "on_menu_action")
@@ -1186,14 +1186,14 @@ function on_key(key, mods)
     end
 end
 
--- ---- Startup: Auto-open /Home/Pictures/rayquaza-crest.gvec (fallback /Home/rayquaza-crest.gvec), else Welcome View ----
+-- ---- Startup: Auto-open /Home/Pictures/emerald-crest.vex (fallback /Home/emerald-crest.vex), else Welcome View ----
 
 local function try_open_dir_sample(dir)
     local entries = scan_directory_siblings(dir, false)
     if #entries > 0 then
         local target = entries[1].path
         for i = 1, #entries do
-            if entries[i].name == "rayquaza-crest.gvec" then
+            if entries[i].name == "emerald-crest.vex" then
                 target = entries[i].path
                 break
             end
