@@ -51,6 +51,19 @@ local zoom_idx       = FIT_VEC_SMALL_IDX
 local zoom_mode      = "fit"      -- "fit" | "100" | "custom"
 local inspector_open = false
 local backdrop_mode  = 0          -- 0 = Checker, 1 = Dark, 2 = Light
+local is_dark_theme  = false
+
+local STAGE_THEME_IDS = {
+    "viewer-root",
+    "workspace-split",
+    "stage-stack",
+    "page-welcome",
+    "page-canvas",
+    "canvas-scroll",
+    "stage-center",
+    "page-error",
+    "artwork-frame"
+}
 
 -- ---- Pure Path, Format & Natural Collation Helpers ----
 
@@ -397,7 +410,7 @@ local function sync_backdrop_ui()
     ui_remove_class("artwork-frame", "backdrop-light")
 
     if backdrop_mode == 0 then
-        ui_add_class("artwork-frame", "checkerboard-dark")
+        ui_add_class("artwork-frame", is_dark_theme and "checkerboard-dark" or "checkerboard-light")
         ui_add_class("btn-checker", "is-active")
     elseif backdrop_mode == 1 then
         ui_add_class("artwork-frame", "backdrop-dark")
@@ -407,6 +420,18 @@ local function sync_backdrop_ui()
         ui_remove_class("btn-checker", "is-active")
     end
     ui_set_value("prop-backdrop", backdrop_mode)
+end
+
+local function apply_theme(dark)
+    is_dark_theme = (dark == true)
+    for i = 1, #STAGE_THEME_IDS do
+        if is_dark_theme then
+            ui_add_class(STAGE_THEME_IDS[i], "stage-dark")
+        else
+            ui_remove_class(STAGE_THEME_IDS[i], "stage-dark")
+        end
+    end
+    sync_backdrop_ui()
 end
 
 local function set_backdrop_mode(mode)
@@ -1205,7 +1230,19 @@ local function try_open_dir_sample(dir)
     return false
 end
 
+function on_appearance_changed(theme, accent, scale_q16)
+    if theme ~= nil then
+        apply_theme(theme == 1)
+    end
+end
+
 local function startup_init()
+    local info = ui_sys_info()
+    if info ~= nil and info.theme ~= nil then
+        apply_theme(info.theme == 1)
+    else
+        apply_theme(false)
+    end
     if try_open_dir_sample("/Home/Pictures") then
         return
     end

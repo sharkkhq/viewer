@@ -14,7 +14,7 @@
     </header-bar>
 
     <overlay>
-        <box class="viewer-root">
+        <box id="viewer-root" class="viewer-root">
             <!-- Workspace: Studio Stage + Collapsible 280pt Properties Inspector -->
             <split-pane id="workspace-split" class="workspace-split" position="619">
                 <stack id="stage-stack" active="page-welcome" class="stage-stack">
@@ -35,11 +35,11 @@
                         </box>
                     </box>
 
-                    <!-- Dark Studio Canvas State -->
+                    <!-- Studio Canvas State -->
                     <box id="page-canvas" class="stage-page">
                         <scroll-view id="canvas-scroll" class="viewer-canvas">
-                            <box class="stage-center">
-                                <box id="artwork-frame" class="artwork-frame checkerboard-dark">
+                            <box id="stage-center" class="stage-center">
+                                <box id="artwork-frame" class="artwork-frame checkerboard-light">
                                     <vector id="media-canvas" class="zoom-256 hidden" width="256" height="256"/>
                                     <vector id="bundle-artwork" class="zoom-256 hidden" src="icon.vex" width="256" height="256"/>
                                     <icon id="pack-artwork" class="zoom-256 hidden" name="multimedia-photo-viewer" size="256"/>

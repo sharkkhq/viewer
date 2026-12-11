@@ -1,24 +1,14 @@
-/* ImageViewer.app local style overlay — Achromatic dark-first elementary OS 8 studio viewer
+/* ImageViewer.app local style overlay — Achromatic Light & Dark elementary OS 8 studio viewer
  * Strictly conforms to docs/spec/15-milotic-uiml-and-css.md (finite v1 scope).
  */
 
-/* ---- Achromatic Dark Studio Chrome (R = G = B, zero blue tint) ---- */
+/* ---- Compact Pantheon Studio HeaderBar ---- */
 
 header-bar.viewer-header {
     height: 40pt;
     min-height: 40pt;
     padding: 0pt 8pt;
     gap: 6pt;
-    background: linear-gradient(vertical, #222222, #1F1F1F);
-    color: #F0F0F0;
-    border-bottom: 1pt rgba(0, 0, 0, 0.55);
-    inner-highlight: 1pt rgba(255, 255, 255, 0.05);
-}
-
-header-bar.viewer-header:backdrop {
-    background: #1E1E1E;
-    color: rgba(240, 240, 240, 0.55);
-    inner-highlight: none;
 }
 
 .header-title-group {
@@ -30,29 +20,29 @@ header-bar.viewer-header:backdrop {
     font-family: sans;
     font-size: 13pt;
     font-weight: semibold;
-    color: #F0F0F0;
+    color: @text-primary;
     text-overflow: ellipsis;
 }
 
 .viewer-badge {
     padding: 2pt 7pt;
     border-radius: 4pt;
-    background: rgba(255, 255, 255, 0.06);
-    color: #A3A3A3;
-    border: 1pt rgba(255, 255, 255, 0.08);
+    background: @sidebar-bg;
+    color: @text-secondary;
+    border: 1pt @border-subtle;
     font-family: sans;
     font-size: 11pt;
     font-weight: medium;
 }
 
-/* ---- Flat Neutral Studio Controls ---- */
+/* ---- Flat & Raised Pantheon Studio Controls ---- */
 
-.viewer-icon-btn {
+button.viewer-icon-btn {
     min-width: 28pt;
     min-height: 26pt;
     padding: 4pt 6pt;
     background: transparent;
-    color: #E0E0E0;
+    color: @text-primary;
     border: 1pt transparent;
     border-radius: 4pt;
     inner-highlight: none;
@@ -61,70 +51,77 @@ header-bar.viewer-header:backdrop {
     font-weight: medium;
 }
 
-.viewer-icon-btn:hover {
-    background: rgba(255, 255, 255, 0.08);
-    color: #FFFFFF;
-    border: 1pt rgba(255, 255, 255, 0.10);
+button.viewer-icon-btn:hover {
+    background: @hover-tint;
+    color: @text-primary;
+    border: 1pt transparent;
 }
 
-.viewer-icon-btn:active {
-    background: rgba(255, 255, 255, 0.14);
-    color: #FFFFFF;
-    border: 1pt rgba(255, 255, 255, 0.16);
+button.viewer-icon-btn:active {
+    background: @active-tint;
+    color: @text-primary;
+    border: 1pt transparent;
+    inner-highlight: none;
+    shadow: none;
 }
 
-.viewer-icon-btn.is-active {
-    background: rgba(255, 255, 255, 0.15);
-    color: #FFFFFF;
-    border: 1pt rgba(255, 255, 255, 0.18);
+button.viewer-icon-btn.is-active,
+button.viewer-icon-btn.is-active:hover,
+button.viewer-icon-btn.is-active:active {
+    background: @accent-bg;
+    color: @accent-text;
+    border: 1pt @accent-border;
+    inner-highlight: none;
+    shadow: none;
 }
 
-.viewer-icon-btn:disabled {
+button.viewer-icon-btn:disabled {
     opacity: 0.35;
     background: transparent;
-    color: #8A8A8A;
+    color: @text-disabled;
     border: 1pt transparent;
 }
 
-.viewer-tool-btn {
+button.viewer-tool-btn {
     min-height: 26pt;
     padding: 3pt 9pt;
-    background: #2B2B2B;
-    color: #E6E6E6;
-    border: 1pt rgba(255, 255, 255, 0.10);
+    background: linear-gradient(vertical, @button-bg-top, @button-bg-bottom);
+    color: @text-primary;
+    border: 1pt @border-subtle;
     border-radius: 4pt;
-    inner-highlight: 1pt rgba(255, 255, 255, 0.05);
-    shadow: none;
+    inner-highlight: 1pt @inner-highlight;
+    shadow: 0pt 1pt 1pt @shadow-subtle;
     font-size: 12pt;
     font-weight: medium;
 }
 
-.viewer-tool-btn:hover {
-    background: #343434;
-    color: #FFFFFF;
-    border: 1pt rgba(255, 255, 255, 0.18);
+button.viewer-tool-btn:hover {
+    background: linear-gradient(vertical, @button-hover-top, @button-hover-bottom);
+    color: @text-primary;
+    border: 1pt @border-strong;
 }
 
-.viewer-tool-btn:active {
-    background: #202020;
-    color: #FFFFFF;
-    border: 1pt rgba(255, 255, 255, 0.16);
+button.viewer-tool-btn:active {
+    background: @button-active-bg;
+    color: @text-primary;
+    border: 1pt @border-strong;
+    inner-highlight: 1pt @entry-inset-shadow;
+    shadow: 0pt 1pt 0pt @catch-light;
+}
+
+button.viewer-tool-btn.is-active,
+button.viewer-tool-btn.is-active:hover,
+button.viewer-tool-btn.is-active:active {
+    background: @accent-bg;
+    color: @accent-text;
+    border: 1pt @accent-border;
     inner-highlight: none;
+    shadow: none;
 }
 
-.viewer-tool-btn.is-active {
-    background: rgba(255, 255, 255, 0.16);
-    color: #FFFFFF;
-    border: 1pt rgba(255, 255, 255, 0.22);
-    inner-highlight: none;
-}
-
-.viewer-tool-btn:disabled {
+button.viewer-tool-btn:disabled {
     opacity: 0.35;
-    background: #252525;
-    color: #8A8A8A;
-    border: 1pt rgba(255, 255, 255, 0.06);
-    inner-highlight: none;
+    shadow: none;
 }
 
 .viewer-nav-btn {
@@ -143,42 +140,42 @@ header-bar.viewer-header:backdrop {
     font-size: 11pt;
 }
 
-/* ---- Studio Workspace & Canvas (Never dims on :backdrop) ---- */
+/* ---- Achromatic Studio Workspace & Canvas (#E8E8E8 Light / #1A1A1A Dark, Never dims on :backdrop) ---- */
 
 .viewer-root {
     display: flex;
     direction: column;
     grow: 1;
-    background: #1A1A1A;
-    color: #F0F0F0;
+    background: #E8E8E8;
+    color: @text-primary;
 }
 
 .workspace-split {
     display: flex;
     direction: row;
     grow: 1;
-    background: #1A1A1A;
+    background: #E8E8E8;
 }
 
 .stage-stack {
     display: flex;
     direction: column;
     grow: 1;
-    background: #1A1A1A;
+    background: #E8E8E8;
 }
 
 .stage-page {
     display: flex;
     direction: column;
     grow: 1;
-    background: #1A1A1A;
+    background: #E8E8E8;
 }
 
 .viewer-canvas {
     display: flex;
     direction: column;
     grow: 1;
-    background: #1A1A1A;
+    background: #E8E8E8;
 }
 
 .stage-center {
@@ -188,6 +185,15 @@ header-bar.viewer-header:backdrop {
     justify: center;
     grow: 1;
     padding: 20pt;
+    background: #E8E8E8;
+}
+
+.viewer-root.stage-dark,
+.workspace-split.stage-dark,
+.stage-stack.stage-dark,
+.stage-page.stage-dark,
+.viewer-canvas.stage-dark,
+.stage-center.stage-dark {
     background: #1A1A1A;
 }
 
@@ -199,16 +205,21 @@ header-bar.viewer-header:backdrop {
     justify: center;
     padding: 0pt;
     border-radius: 0pt;
+    border: 1pt rgba(0, 0, 0, 0.14);
+    shadow: 0pt 3pt 14pt rgba(0, 0, 0, 0.18);
+}
+
+.artwork-frame.stage-dark {
     border: 1pt rgba(255, 255, 255, 0.10);
     shadow: 0pt 4pt 18pt rgba(0, 0, 0, 0.48);
 }
 
-.backdrop-dark {
+.artwork-frame.backdrop-dark {
     background: #1A1A1A;
     border: 1pt rgba(255, 255, 255, 0.10);
 }
 
-.backdrop-light {
+.artwork-frame.backdrop-light {
     background: #EFEFEF;
     border: 1pt rgba(0, 0, 0, 0.16);
 }
@@ -280,6 +291,10 @@ header-bar.viewer-header:backdrop {
     grow: 1;
     padding: 24pt;
     gap: 8pt;
+    background: #E8E8E8;
+}
+
+.empty-state.stage-dark {
     background: #1A1A1A;
 }
 
@@ -292,7 +307,7 @@ header-bar.viewer-header:backdrop {
     font-family: sans;
     font-size: 20pt;
     font-weight: medium;
-    color: #F0F0F0;
+    color: @text-primary;
     text-align: center;
 }
 
@@ -300,7 +315,7 @@ header-bar.viewer-header:backdrop {
     font-family: sans;
     font-size: 13pt;
     font-weight: regular;
-    color: #9E9E9E;
+    color: @text-secondary;
     text-align: center;
     max-width: 420pt;
     text-overflow: wrap;
@@ -315,9 +330,9 @@ header-bar.viewer-header:backdrop {
     font-family: mono;
     font-size: 10pt;
     font-weight: medium;
-    color: #A3A3A3;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1pt rgba(255, 255, 255, 0.09);
+    color: @text-secondary;
+    background: @sidebar-bg;
+    border: 1pt @border-subtle;
     border-radius: 4pt;
     padding: 2pt 6pt;
 }
@@ -339,11 +354,11 @@ header-bar.viewer-header:backdrop {
     direction: column;
     width: 280pt;
     min-width: 220pt;
-    background: #242424;
-    border-left: 1pt rgba(0, 0, 0, 0.55);
+    background: @sidebar-bg;
+    border-left: 1pt @border-subtle;
     padding: 12pt;
     gap: 10pt;
-    color: #E6E6E6;
+    color: @text-primary;
 }
 
 .inspector-header {
@@ -357,7 +372,7 @@ header-bar.viewer-header:backdrop {
     font-family: sans;
     font-size: 13pt;
     font-weight: semibold;
-    color: #F0F0F0;
+    color: @text-primary;
 }
 
 .inspector-close-btn {
@@ -370,7 +385,7 @@ header-bar.viewer-header:backdrop {
     display: flex;
     direction: column;
     grow: 1;
-    background: #242424;
+    background: @sidebar-bg;
 }
 
 .inspector-body {
@@ -398,7 +413,7 @@ header-bar.viewer-header:backdrop {
     font-family: sans;
     font-size: 11pt;
     font-weight: regular;
-    color: #8A8A8A;
+    color: @text-secondary;
     text-align: end;
 }
 
@@ -407,14 +422,14 @@ header-bar.viewer-header:backdrop {
     font-family: sans;
     font-size: 12pt;
     font-weight: regular;
-    color: #E6E6E6;
+    color: @text-primary;
     text-align: start;
     text-overflow: wrap;
 }
 
 .inspector-divider {
     height: 1pt;
-    background: rgba(255, 255, 255, 0.08);
+    background: @border-subtle;
     margin: 2pt 0pt;
 }
 
@@ -428,15 +443,10 @@ header-bar.viewer-header:backdrop {
     font-family: sans;
     font-size: 11pt;
     font-weight: semibold;
-    color: #8A8A8A;
+    color: @text-secondary;
 }
 
 .studio-mode {
-    background: #2B2B2B;
-    color: #E6E6E6;
-    border: 1pt rgba(255, 255, 255, 0.12);
-    inner-highlight: 1pt rgba(255, 255, 255, 0.04);
-    shadow: none;
     font-size: 11pt;
 }
 
@@ -461,22 +471,22 @@ header-bar.viewer-header:backdrop {
     min-height: 38pt;
     padding: 0pt 10pt;
     gap: 8pt;
-    background: #222222;
-    border-top: 1pt rgba(0, 0, 0, 0.55);
-    inner-highlight: 1pt rgba(255, 255, 255, 0.04);
+    background: @header-bg;
+    border-top: 1pt @border-subtle;
+    inner-highlight: 1pt @inner-highlight;
 }
 
 .nav-counter {
     font-family: sans;
     font-size: 11pt;
     font-weight: medium;
-    color: #A3A3A3;
+    color: @text-secondary;
     margin: 0pt 0pt 0pt 4pt;
 }
 
 .toolbar-divider {
     width: 1pt;
     height: 18pt;
-    background: rgba(255, 255, 255, 0.10);
+    background: @border-subtle;
     margin: 0pt 2pt;
 }
