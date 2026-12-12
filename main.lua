@@ -1113,24 +1113,29 @@ function on_open_menu()
     end
 
     -- Exactly 16 entries (Milotic MAX_MENU_ITEMS = 16)
-    ui_show_menu(9999, 44, {
-        { id = "open",      label = "Open File…",          icon = "document-open-symbolic",           accel = "Ctrl+O" },
-        { separator = true },
-        { id = "zoom_fit",  label = "Zoom to Fit",         icon = "zoom-fit-best-symbolic",           accel = "0",            disabled = not has_canvas },
-        { id = "zoom_100",  label = "Actual Size (100%)",  icon = "zoom-original-symbolic",           accel = "1",            disabled = not has_canvas },
-        { id = "zoom_in",   label = "Zoom In",             icon = "zoom-in-symbolic",                 accel = "+",            disabled = not can_zoom_in },
-        { id = "zoom_out",  label = "Zoom Out",            icon = "zoom-out-symbolic",                accel = "-",            disabled = not can_zoom_out },
-        { separator = true },
-        { id = "checker",   label = "Show Transparency Grid", icon = checker_icon,                    accel = "T",            disabled = not has_canvas },
-        { id = "info",      label = "Image Properties",    icon = info_icon,                          accel = "Ctrl+I",       disabled = (view_mode == "welcome") },
-        { id = "reload",    label = "Reload File",         icon = "view-refresh-symbolic",            accel = "F5",           disabled = not has_file },
-        { separator = true },
-        { id = "copy_path", label = "Copy File Path",      icon = "edit-copy-symbolic",               accel = "Ctrl+Shift+C", disabled = (view_mode == "welcome") },
-        { id = "icons",     label = "Browse System Icons", icon = "image-x-generic-symbolic" },
-        { id = "open_code", label = "Open in Code",        icon = "accessories-text-editor-symbolic", accel = "Ctrl+E",       disabled = not is_vex_text },
-        { id = "files",     label = "Show in Files",       icon = "folder-open-symbolic",                                     disabled = not has_file },
-        { id = "close",     label = "Close Window",        icon = "window-close-symbolic",            accel = "Ctrl+W" }
-    }, "on_menu_action")
+    ui_show_menu({
+        anchor = "btn-menu",
+        placement = "bottom-end",
+        on_select = "on_menu_action",
+        items = {
+            { id = "open",      label = "Open File…",          icon = "document-open-symbolic",           accel = "Ctrl+O" },
+            { separator = true },
+            { id = "zoom_fit",  label = "Zoom to Fit",         icon = "zoom-fit-best-symbolic",           accel = "0",            disabled = not has_canvas },
+            { id = "zoom_100",  label = "Actual Size (100%)",  icon = "zoom-original-symbolic",           accel = "1",            disabled = not has_canvas },
+            { id = "zoom_in",   label = "Zoom In",             icon = "zoom-in-symbolic",                 accel = "+",            disabled = not can_zoom_in },
+            { id = "zoom_out",  label = "Zoom Out",            icon = "zoom-out-symbolic",                accel = "-",            disabled = not can_zoom_out },
+            { separator = true },
+            { id = "checker",   label = "Show Transparency Grid", icon = checker_icon,                    accel = "T",            disabled = not has_canvas },
+            { id = "info",      label = "Image Properties",    icon = info_icon,                          accel = "Ctrl+I",       disabled = (view_mode == "welcome") },
+            { id = "reload",    label = "Reload File",         icon = "view-refresh-symbolic",            accel = "F5",           disabled = not has_file },
+            { separator = true },
+            { id = "copy_path", label = "Copy File Path",      icon = "edit-copy-symbolic",               accel = "Ctrl+Shift+C", disabled = (view_mode == "welcome") },
+            { id = "icons",     label = "Browse System Icons", icon = "image-x-generic-symbolic" },
+            { id = "open_code", label = "Open in Code",        icon = "accessories-text-editor-symbolic", accel = "Ctrl+E",       disabled = not is_vex_text },
+            { id = "files",     label = "Show in Files",       icon = "folder-open-symbolic",                                     disabled = not has_file },
+            { id = "close",     label = "Close Window",        icon = "window-close-symbolic",            accel = "Ctrl+W" }
+        }
+    })
 end
 
 function on_menu_action(action_id)
