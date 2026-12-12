@@ -7,4 +7,4 @@ entry = "main.lua"
 view = "view.uiml"
 style = "style.css"
 icon = "icon.vex"
-permissions = ["storage_folder"]
+permissions = ["storage_folder", "shell_control"]

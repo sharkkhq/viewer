@@ -1059,13 +1059,46 @@ function on_close_info()
     sync_inspector_visibility()
 end
 
+local function open_app(bundle_path, arg)
+    if app ~= nil and app.open ~= nil then
+        app:open(bundle_path, arg)
+    else
+        ui_launch_app(bundle_path)
+    end
+end
+
 function on_copy_path()
     local p = active_path()
     if p == nil or p == "" then
         return
     end
-    ui_clipboard_copy(p)
+    if clipboard ~= nil and clipboard.set ~= nil then
+        clipboard:set(p)
+    else
+        ui_clipboard_copy(p)
+    end
     ui_show_toast("File path copied")
+end
+
+function on_copy_image()
+    if source_mode ~= "folder" then
+        return
+    end
+    local p = active_path()
+    if p == nil or p == "" then
+        return
+    end
+    if clipboard ~= nil and clipboard.offer ~= nil then
+        clipboard:offer({
+            ["ruby/storage-file"] = { file = p },
+            ["ruby/file-path"] = p,
+            ["text/plain"] = p
+        })
+        ui_show_toast("Copied image (zero-copy)")
+    else
+        ui_clipboard_copy(p)
+        ui_show_toast("File path copied")
+    end
 end
 
 function on_reload()
@@ -1083,17 +1116,19 @@ function on_reload()
 end
 
 function on_open_in_code()
-    if source_mode ~= "folder" or active_ext() ~= "vex" then
+    local p = active_path()
+    if source_mode ~= "folder" or active_ext() ~= "vex" or p == nil or p == "" then
         return
     end
-    ui_launch_app("/Applications/Code.app")
+    open_app("/Applications/Code.app", p)
 end
 
 function on_show_in_files()
-    if source_mode ~= "folder" or active_path() == nil then
+    local p = active_path()
+    if source_mode ~= "folder" or p == nil or p == "" then
         return
     end
-    ui_launch_app("/Applications/Files.app")
+    open_app("/Applications/Files.app", p)
 end
 
 function on_open_menu()
@@ -1125,15 +1160,15 @@ function on_open_menu()
             { id = "zoom_in",   label = "Zoom In",             icon = "zoom-in-symbolic",                 accel = "+",            disabled = not can_zoom_in },
             { id = "zoom_out",  label = "Zoom Out",            icon = "zoom-out-symbolic",                accel = "-",            disabled = not can_zoom_out },
             { separator = true },
-            { id = "checker",   label = "Show Transparency Grid", icon = checker_icon,                    accel = "T",            disabled = not has_canvas },
-            { id = "info",      label = "Image Properties",    icon = info_icon,                          accel = "Ctrl+I",       disabled = (view_mode == "welcome") },
-            { id = "reload",    label = "Reload File",         icon = "view-refresh-symbolic",            accel = "F5",           disabled = not has_file },
-            { separator = true },
-            { id = "copy_path", label = "Copy File Path",      icon = "edit-copy-symbolic",               accel = "Ctrl+Shift+C", disabled = (view_mode == "welcome") },
-            { id = "icons",     label = "Browse System Icons", icon = "image-x-generic-symbolic" },
-            { id = "open_code", label = "Open in Code",        icon = "accessories-text-editor-symbolic", accel = "Ctrl+E",       disabled = not is_vex_text },
-            { id = "files",     label = "Show in Files",       icon = "folder-open-symbolic",                                     disabled = not has_file },
-            { id = "close",     label = "Close Window",        icon = "window-close-symbolic",            accel = "Ctrl+W" }
+            { id = "checker",    label = "Show Transparency Grid", icon = checker_icon,                    accel = "T",            disabled = not has_canvas },
+            { id = "info",       label = "Image Properties",       icon = info_icon,                       accel = "Ctrl+I",       disabled = (view_mode == "welcome") },
+            { id = "reload",     label = "Reload File",            icon = "view-refresh-symbolic",         accel = "F5",           disabled = not has_file },
+            { id = "copy_image", label = "Copy Image",             icon = "edit-copy-symbolic",            accel = "Ctrl+C",       disabled = not has_file },
+            { id = "copy_path",  label = "Copy File Path",         icon = "edit-copy-symbolic",            accel = "Ctrl+Shift+C", disabled = (view_mode == "welcome") },
+            { id = "icons",      label = "Browse System Icons",    icon = "image-x-generic-symbolic" },
+            { id = "open_code",  label = "Open in Code",           icon = "accessories-text-editor-symbolic", accel = "Ctrl+E",    disabled = not is_vex_text },
+            { id = "files",      label = "Show in Files",          icon = "folder-open-symbolic",                                  disabled = not has_file },
+            { id = "close",      label = "Close Window",           icon = "window-close-symbolic",         accel = "Ctrl+W" }
         }
     })
 end
@@ -1155,6 +1190,8 @@ function on_menu_action(action_id)
         on_toggle_info()
     elseif action_id == "reload" then
         on_reload()
+    elseif action_id == "copy_image" then
+        on_copy_image()
     elseif action_id == "copy_path" then
         on_copy_path()
     elseif action_id == "icons" then
@@ -1180,6 +1217,8 @@ function on_key(key, mods)
         ui_close()
     elseif ctrl and shift and k == "c" then
         on_copy_path()
+    elseif ctrl and (not shift) and k == "c" then
+        on_copy_image()
     elseif ctrl and k == "i" then
         on_toggle_info()
     elseif ctrl and k == "e" then
@@ -1216,7 +1255,75 @@ function on_key(key, mods)
     end
 end
 
--- ---- Startup: Auto-open /Home/Pictures/emerald-crest.vex (fallback /Home/emerald-crest.vex), else Welcome View ----
+-- ---- Drag-and-Drop (Outbound Lazy DataOffer & Inbound Zero-Copy Drop) ----
+
+function on_drag_start(node_id, x_pt, y_pt)
+    if drag == nil or drag.file == nil then
+        return
+    end
+    if source_mode ~= "folder" or view_mode ~= "canvas" then
+        return
+    end
+    local p = active_path()
+    if p == nil or p == "" then
+        return
+    end
+    if node_id == "media-canvas" or node_id == "artwork-frame" or node_id == "stage-center" or node_id == "canvas-scroll" then
+        drag:file(p, { label = basename_of(p) })
+    end
+end
+
+function on_drop(offer, x_pt, y_pt)
+    if offer == nil or offer.has == nil or offer.get == nil then
+        return
+    end
+    if offer:has("ruby/file-path") then
+        offer:get("ruby/file-path", function(path, err)
+            if type(path) == "string" and path ~= "" then
+                open_gfs_path(path, false)
+            end
+        end)
+        return
+    end
+    local mime = nil
+    if offer:has("ruby/storage-file") then
+        mime = "ruby/storage-file"
+    elseif offer:has("image/vnd.ruby.vex") then
+        mime = "image/vnd.ruby.vex"
+    elseif offer:has("image/png") then
+        mime = "image/png"
+    end
+    if mime == nil then
+        return
+    end
+    offer:get(mime, function(reader, err)
+        if type(reader) == "table" and reader.load_media ~= nil then
+            local res = reader:load_media("media-canvas")
+            local sz = (reader.size ~= nil) and reader:size() or 0
+            if reader.close ~= nil then
+                reader:close()
+            end
+            if res == nil or res.ok ~= false then
+                local kind = (res ~= nil and res.kind) or ((mime == "image/png") and "png" or "vex")
+                local ext = (kind == "png") and "png" or "vex"
+                local rec_res = (type(res) == "table") and res or { ok = true, kind = kind, width = 256, height = 256, bytes = sz }
+                source_mode = "folder"
+                siblings = {}
+                sibling_idx = 0
+                active_media = build_media_record("", "Dropped Media", "Dropped Image", ext, rec_res, sz)
+                last_error = nil
+                zoom_mode = "fit"
+                zoom_idx = compute_fit_zoom_idx()
+                view_mode = "canvas"
+                ui_set_active("stage-stack", "page-canvas")
+                render_canvas_view()
+                ui_show_toast("Opened dropped image")
+            end
+        end
+    end)
+end
+
+-- ---- Startup: Open launch_arg if present, else /Home/Pictures/emerald-crest.vex (fallback /Home), else Welcome View ----
 
 local function try_open_dir_sample(dir)
     local entries = scan_directory_siblings(dir, false)
@@ -1247,6 +1354,13 @@ local function startup_init()
         apply_theme(info.theme == 1)
     else
         apply_theme(false)
+    end
+    if app ~= nil and app.launch_arg ~= nil then
+        local arg_path = app:launch_arg()
+        if type(arg_path) == "string" and arg_path ~= "" then
+            open_gfs_path(arg_path, true)
+            return
+        end
     end
     if try_open_dir_sample("/Home/Pictures") then
         return
