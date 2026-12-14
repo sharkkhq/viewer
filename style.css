@@ -76,7 +76,7 @@ button.viewer-icon-btn.is-active:active {
 }
 
 button.viewer-icon-btn:disabled {
-    opacity: 0.35;
+    opacity: 0.55;
     background: transparent;
     color: @text-disabled;
     border: 1pt transparent;
@@ -120,7 +120,7 @@ button.viewer-tool-btn.is-active:active {
 }
 
 button.viewer-tool-btn:disabled {
-    opacity: 0.35;
+    opacity: 0.55;
     shadow: none;
 }
 
@@ -205,8 +205,8 @@ button.viewer-tool-btn:disabled {
     justify: center;
     padding: 0pt;
     border-radius: 0pt;
-    border: 1pt rgba(0, 0, 0, 0.14);
-    shadow: 0pt 3pt 14pt rgba(0, 0, 0, 0.18);
+    border: 1pt rgba(0, 0, 0, 0.46);
+    shadow: 0pt 4pt 16pt rgba(0, 0, 0, 0.36);
 }
 
 .artwork-frame.stage-dark {
@@ -220,8 +220,8 @@ button.viewer-tool-btn:disabled {
 }
 
 .artwork-frame.backdrop-light {
-    background: #EFEFEF;
-    border: 1pt rgba(0, 0, 0, 0.16);
+    background: #F4F5F7;
+    border: 1pt rgba(0, 0, 0, 0.46);
 }
 
 /* ---- Discrete Zoom Ladder (32pt .. 768pt) ---- */
