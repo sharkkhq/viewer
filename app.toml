@@ -1,6 +1,6 @@
 name = "Image Viewer"
 identifier = "ruby.viewer"
-summary = "Dark-canvas PNG and VEX v1 vector viewer with live scaling"
+summary = "View images and vector graphics"
 category = "Graphics"
 runtime = "kahlua"
 entry = "main.lua"

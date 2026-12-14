@@ -22,13 +22,7 @@
                     <box id="page-welcome" class="empty-state">
                         <icon name="multimedia-photo-viewer" size="64" class="empty-icon"/>
                         <label class="empty-title">No Image Open</label>
-                        <label class="empty-subtitle">Open a PNG, VEX v1 graphic, or .app icon from storage.</label>
-                        <box class="row tight format-chips">
-                            <label class="format-chip">PNG</label>
-                            <label class="format-chip">VEX</label>
-                            <label class="format-chip">VEXB</label>
-                            <label class="format-chip">.APP</label>
-                        </box>
+                        <label class="empty-subtitle">Open an image, vector graphic, or app icon.</label>
                         <box class="row tight empty-actions">
                             <button id="btn-welcome-open" class="suggested" icon="document-open-symbolic" on-click="on_open">Open File…</button>
                             <button id="btn-welcome-icons" class="viewer-tool-btn" icon="image-x-generic-symbolic" on-click="on_browse_icons">Browse System Icons</button>
@@ -52,7 +46,7 @@
                     <box id="page-error" class="empty-state">
                         <icon name="dialog-warning" size="48" class="empty-icon"/>
                         <label id="err-title" class="empty-title">Unable to Open File</label>
-                        <label id="err-detail" class="empty-subtitle">The selected file could not be decoded.</label>
+                        <label id="err-detail" class="empty-subtitle">This file couldn&apos;t be opened.</label>
                         <box class="row tight empty-actions">
                             <button id="btn-err-open" class="suggested" icon="document-open-symbolic" on-click="on_open">Open Another File…</button>
                             <button id="btn-err-retry" class="viewer-tool-btn" icon="view-refresh-symbolic" on-click="on_reload">Retry</button>
@@ -68,7 +62,7 @@
                 <!-- Toggleable 280pt Image Properties Inspector (Ctrl+I) -->
                 <box id="inspector-drawer" class="inspector-drawer hidden">
                     <box class="row inspector-header">
-                        <label class="inspector-title">Image Properties</label>
+                        <label class="inspector-title">Properties</label>
                         <box class="row tight">
                             <label id="prop-format-pill" class="format-chip">VEX</label>
                             <button id="btn-info-close" class="viewer-icon-btn inspector-close-btn" icon="window-close-symbolic" tooltip="Close Properties (Esc)" on-click="on_close_info"/>
@@ -103,7 +97,7 @@
                                     <label id="prop-zoom" class="prop-val">—</label>
                                 </box>
                                 <box class="prop-row">
-                                    <label class="prop-key">Folder</label>
+                                    <label class="prop-key">Item</label>
                                     <label id="prop-pos" class="prop-val">—</label>
                                 </box>
                             </box>

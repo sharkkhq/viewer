@@ -469,7 +469,7 @@ local function update_inspector()
     end
 
     if view_mode == "error" and last_error ~= nil then
-        ui_set_text("prop-format-pill", "ERR")
+        ui_set_text("prop-format-pill", "Error")
         ui_set_text("prop-name", last_error.name)
         ui_set_text("prop-path", last_error.dir)
         ui_set_text("prop-format", last_error.title)
@@ -504,10 +504,10 @@ local function update_inspector()
         end
         ui_set_text("prop-format-pill", "VEX")
         ui_set_text("prop-name", sc.name)
-        ui_set_text("prop-path", "System Icon Pack (icons.vpk)")
-        ui_set_text("prop-format", "VEX v1 Linear-Light Vector")
+        ui_set_text("prop-path", "System Icons")
+        ui_set_text("prop-format", "VEX Vector Graphic")
         ui_set_text("prop-dims", "64 × 64 pt")
-        ui_set_text("prop-size", "Shared RO Asset")
+        ui_set_text("prop-size", "Built-in")
         ui_set_text("prop-zoom", zoom_str)
         ui_set_text("prop-pos", pos_str)
 
@@ -634,7 +634,7 @@ local function render_canvas_view()
         end
 
         ui_set_text("hdr-title", sc.name)
-        ui_set_text("hdr-badge", "VEX v1 · 64×64 · " .. pct_str)
+        ui_set_text("hdr-badge", "VEX · 64×64 · " .. pct_str)
         ui_remove_class("hdr-badge", "hidden")
     end
 
@@ -731,50 +731,50 @@ end
 
 local function make_error_copy(base, ext)
     if ext == "png" or ext == "jpg" or ext == "jpeg" or ext == "qoi" then
-        return "Unable to Decode Image",
-               "“" .. base .. "” appears damaged, truncated, or exceeds viewer limits."
+        return "Unable to Open Image",
+               "“" .. base .. "” appears damaged or cannot be opened."
     elseif ext == "vex" or ext == "vexb" then
-        return "Invalid VEX v1 Graphic",
-               "“" .. base .. "” could not be parsed as valid VEX v1 vector artwork."
+        return "Unable to Open Vector Graphic",
+               "“" .. base .. "” could not be opened as a valid VEX vector graphic."
     elseif ext == "app" then
         return "Unable to Open App Icon",
-               "“" .. base .. "” does not contain a readable VEX v1 icon."
+               "“" .. base .. "” does not contain a readable app icon."
     end
-    return "Unsupported File Format",
-           "“" .. base .. "” is not a supported PNG, JPEG, QOI, VEX v1, or .app image file."
+    return "Unsupported File",
+           "“" .. base .. "” is not a supported PNG, JPEG, QOI, or VEX image file."
 end
 
 local function build_media_record(path, dir, base, ext, res, fallback_bytes)
     local is_png = (res.kind == "png")
-    local format_short = "VEX v1"
-    local format_long = "VEX v1 Text Vector"
+    local format_short = "VEX"
+    local format_long = "VEX Vector Graphic"
     local pill = "VEX"
     local unit = "pt"
 
     if is_png then
         if ext == "jpg" or ext == "jpeg" then
             format_short = "JPEG"
-            format_long = "JPEG Image (Raster)"
+            format_long = "JPEG Image"
             pill = "JPEG"
         elseif ext == "qoi" then
             format_short = "QOI"
-            format_long = "QOI Image (Lossless Raster)"
+            format_long = "QOI Image"
             pill = "QOI"
         else
             format_short = "PNG"
-            format_long = "PNG Image (Raster)"
+            format_long = "PNG Image"
             pill = "PNG"
         end
         unit = "px"
     elseif ext == "app" then
-        format_short = ".APP"
-        format_long = "App Bundle Icon (VEX v1)"
-        pill = ".APP"
+        format_short = "App Icon"
+        format_long = "App Icon"
+        pill = "App Icon"
         unit = "pt"
     elseif ext == "vexb" then
-        format_short = "VEXB"
-        format_long = "VEX v1 Binary Vector"
-        pill = "VEXB"
+        format_short = "VEX"
+        format_long = "VEX Vector Graphic"
+        pill = "VEX"
         unit = "pt"
     end
 
@@ -1094,7 +1094,7 @@ function on_copy_image()
             ["ruby/file-path"] = p,
             ["text/plain"] = p
         })
-        ui_show_toast("Copied image (zero-copy)")
+        ui_show_toast("Image copied")
     else
         ui_clipboard_copy(p)
         ui_show_toast("File path copied")
