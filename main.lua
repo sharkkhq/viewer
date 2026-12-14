@@ -49,9 +49,20 @@ local last_error     = nil        -- { path, dir, name, ext, title, detail }
 
 local zoom_idx       = FIT_VEC_SMALL_IDX
 local zoom_mode      = "fit"      -- "fit" | "100" | "custom"
+local default_zoom_mode = "fit"   -- "fit" | "100"
 local inspector_open = false
 local backdrop_mode  = 0          -- 0 = Checker, 1 = Dark, 2 = Light
+local loop_gallery   = false
 local is_dark_theme  = false
+
+local PREFS_PATH = "/Settings/ImageViewer/config.toml"
+local BACKDROP_LABELS = { "Checker", "Dark", "Light" }
+local DEFAULT_ZOOM_LABELS = { "Fit to Window", "Actual Size (100%)" }
+local prefs_loaded = false
+local menu_ready = false
+local pref_items = {}
+local last_menu_checker = nil
+local last_menu_sidebar = nil
 
 local STAGE_THEME_IDS = {
     "viewer-root",
@@ -434,12 +445,97 @@ local function apply_theme(dark)
     sync_backdrop_ui()
 end
 
-local function set_backdrop_mode(mode)
+local function sync_pref_items()
+    if pref_items.backdrop ~= nil then
+        pref_items.backdrop.value = backdrop_mode
+    end
+    if pref_items.default_zoom ~= nil then
+        pref_items.default_zoom.value = (default_zoom_mode == "100") and 1 or 0
+    end
+    if pref_items.show_info ~= nil then
+        pref_items.show_info.value = (inspector_open == true)
+    end
+    if pref_items.loop_gallery ~= nil then
+        pref_items.loop_gallery.value = (loop_gallery == true)
+    end
+end
+
+local function sync_menu_state()
+    if not menu_ready or app == nil or app.menu_set == nil then
+        return
+    end
+    local chk = (backdrop_mode == 0)
+    if last_menu_checker ~= chk then
+        last_menu_checker = chk
+        app:menu_set("image.checker", { checked = chk })
+    end
+    local sb = (inspector_open == true)
+    if last_menu_sidebar ~= sb then
+        last_menu_sidebar = sb
+        app:menu_set("view.sidebar", { checked = sb })
+    end
+end
+
+local function save_prefs()
+    if not prefs_loaded or app == nil or app.prefs_save == nil then
+        return
+    end
+    app:prefs_save(PREFS_PATH, {
+        backdrop = BACKDROP_LABELS[backdrop_mode + 1] or "Checker",
+        default_zoom = (default_zoom_mode == "100") and "100" or "fit",
+        show_info = (inspector_open == true),
+        loop_gallery = (loop_gallery == true),
+    })
+end
+
+local function load_prefs()
+    if app ~= nil and app.prefs_load ~= nil then
+        local p = app:prefs_load(PREFS_PATH)
+        if type(p) == "table" then
+            if p.backdrop == "Dark" or p.backdrop == 1 then
+                backdrop_mode = 1
+            elseif p.backdrop == "Light" or p.backdrop == 2 then
+                backdrop_mode = 2
+            elseif p.backdrop == "Checker" or p.backdrop == 0 then
+                backdrop_mode = 0
+            end
+            if p.default_zoom == "100" or p.default_zoom == "Actual Size (100%)" or p.default_zoom == 1 then
+                default_zoom_mode = "100"
+            elseif p.default_zoom == "fit" or p.default_zoom == "Fit to Window" or p.default_zoom == 0 then
+                default_zoom_mode = "fit"
+            end
+            if type(p.show_info) == "boolean" then
+                inspector_open = p.show_info
+            end
+            if type(p.loop_gallery) == "boolean" then
+                loop_gallery = p.loop_gallery
+            end
+        end
+    end
+    prefs_loaded = true
+end
+
+local function apply_initial_zoom()
+    if default_zoom_mode == "100" then
+        zoom_mode = "100"
+        zoom_idx = compute_100_zoom_idx()
+    else
+        zoom_mode = "fit"
+        zoom_idx = compute_fit_zoom_idx()
+    end
+end
+
+local function set_backdrop_mode(mode, skip_save)
     local m = math.floor(mode or 0)
     if m < 0 then m = 0 end
     if m > 2 then m = 2 end
     backdrop_mode = m
     sync_backdrop_ui()
+    sync_pref_items()
+    sync_menu_state()
+    if not skip_save then
+        save_prefs()
+    end
 end
 
 local function sync_inspector_visibility()
@@ -552,8 +648,8 @@ local function update_action_bar()
     local has_next = false
 
     if total > 1 then
-        if idx <= 0 then
-            -- Errored non-media file inside a folder with valid siblings
+        if idx <= 0 or loop_gallery then
+            -- Errored non-media file inside a folder with valid siblings, or loop enabled
             has_prev = true
             has_next = true
         else
@@ -649,7 +745,6 @@ local function enter_welcome_state()
     view_mode = "welcome"
     active_media = nil
     last_error = nil
-    inspector_open = false
 
     ui_set_active("stage-stack", "page-welcome")
     ui_set_text("hdr-title", "Image Viewer")
@@ -839,9 +934,8 @@ local function open_gfs_path(raw_path, silent)
         active_media = build_media_record(path, dir, base, ext, res, fallback_bytes)
         last_error = nil
 
-        -- Reset zoom to Fit on open; preserve backdrop_mode & inspector_open
-        zoom_mode = "fit"
-        zoom_idx = compute_fit_zoom_idx()
+        -- Reset zoom to configured default on open; preserve backdrop_mode & inspector_open
+        apply_initial_zoom()
         view_mode = "canvas"
         ui_set_active("stage-stack", "page-canvas")
         render_canvas_view()
@@ -867,8 +961,7 @@ local function load_sibling_at(target_idx)
     if res and res.ok then
         active_media = build_media_record(sib.path, current_dir, sib.name, sib.ext, res, sib.size)
         last_error = nil
-        zoom_mode = "fit"
-        zoom_idx = compute_fit_zoom_idx()
+        apply_initial_zoom()
         view_mode = "canvas"
         ui_set_active("stage-stack", "page-canvas")
         render_canvas_view()
@@ -894,8 +987,7 @@ local function jump_sibling(target_idx)
             return
         end
         showcase_idx = idx
-        zoom_mode = "fit"
-        zoom_idx = compute_fit_zoom_idx()
+        apply_initial_zoom()
         view_mode = "canvas"
         ui_set_active("stage-stack", "page-canvas")
         render_canvas_view()
@@ -920,7 +1012,19 @@ local function step_sibling(delta)
         return
     end
     if source_mode == "showcase" then
-        jump_sibling(showcase_idx + delta)
+        local n = #SHOWCASE_ITEMS
+        if n == 0 then
+            return
+        end
+        local next_idx = showcase_idx + delta
+        if loop_gallery and n > 1 then
+            if next_idx < 1 then
+                next_idx = n
+            elseif next_idx > n then
+                next_idx = 1
+            end
+        end
+        jump_sibling(next_idx)
         return
     end
     local n = #siblings
@@ -935,7 +1039,15 @@ local function step_sibling(delta)
         end
         return
     end
-    jump_sibling(sibling_idx + delta)
+    local next_idx = sibling_idx + delta
+    if loop_gallery and n > 1 then
+        if next_idx < 1 then
+            next_idx = n
+        elseif next_idx > n then
+            next_idx = 1
+        end
+    end
+    jump_sibling(next_idx)
 end
 
 local function set_zoom(idx, mode)
@@ -968,8 +1080,7 @@ function on_browse_icons()
     showcase_idx = 1
     active_media = nil
     last_error = nil
-    zoom_mode = "fit"
-    zoom_idx = compute_fit_zoom_idx()
+    apply_initial_zoom()
     view_mode = "canvas"
     ui_set_active("stage-stack", "page-canvas")
     render_canvas_view()
@@ -1049,6 +1160,9 @@ function on_toggle_info()
     if inspector_open then
         update_inspector()
     end
+    sync_pref_items()
+    sync_menu_state()
+    save_prefs()
 end
 
 function on_close_info()
@@ -1057,6 +1171,9 @@ function on_close_info()
     end
     inspector_open = false
     sync_inspector_visibility()
+    sync_pref_items()
+    sync_menu_state()
+    save_prefs()
 end
 
 local function open_app(bundle_path, arg)
@@ -1135,40 +1252,27 @@ function on_open_menu()
     local has_canvas = (view_mode == "canvas")
     local has_file = (source_mode == "folder" and active_path() ~= nil)
     local is_vex_text = (source_mode == "folder" and active_ext() == "vex")
-    local can_zoom_in = has_canvas and (zoom_idx < #ZOOM_STEPS)
-    local can_zoom_out = has_canvas and (zoom_idx > 1)
 
-    local checker_icon = "view-grid-symbolic"
-    if backdrop_mode == 0 then
-        checker_icon = "object-select-symbolic"
-    end
-    local info_icon = "dialog-information-symbolic"
-    if inspector_open then
-        info_icon = "object-select-symbolic"
-    end
-
-    -- Exactly 16 entries (Milotic MAX_MENU_ITEMS = 16)
+    -- 14 entries (under Milotic MAX_MENU_ITEMS = 16; zoom/checker/info live on toolbar + Global Menu)
     ui_show_menu({
         anchor = "btn-menu",
         placement = "bottom-end",
         on_select = "on_menu_action",
         items = {
-            { id = "open",      label = "Open File…",          icon = "document-open-symbolic",           accel = "Ctrl+O" },
+            { id = "open",        label = "Open File…",          icon = "document-open-symbolic",           accel = "Ctrl+O" },
             { separator = true },
-            { id = "zoom_fit",  label = "Zoom to Fit",         icon = "zoom-fit-best-symbolic",           accel = "0",            disabled = not has_canvas },
-            { id = "zoom_100",  label = "Actual Size (100%)",  icon = "zoom-original-symbolic",           accel = "1",            disabled = not has_canvas },
-            { id = "zoom_in",   label = "Zoom In",             icon = "zoom-in-symbolic",                 accel = "+",            disabled = not can_zoom_in },
-            { id = "zoom_out",  label = "Zoom Out",            icon = "zoom-out-symbolic",                accel = "-",            disabled = not can_zoom_out },
+            { id = "zoom_fit",    label = "Zoom to Fit",         icon = "zoom-fit-best-symbolic",           accel = "0",            disabled = not has_canvas },
+            { id = "zoom_100",    label = "Actual Size (100%)",  icon = "zoom-original-symbolic",           accel = "1",            disabled = not has_canvas },
             { separator = true },
-            { id = "checker",    label = "Show Transparency Grid", icon = checker_icon,                    accel = "T",            disabled = not has_canvas },
-            { id = "info",       label = "Image Properties",       icon = info_icon,                       accel = "Ctrl+I",       disabled = (view_mode == "welcome") },
-            { id = "reload",     label = "Reload File",            icon = "view-refresh-symbolic",         accel = "F5",           disabled = not has_file },
-            { id = "copy_image", label = "Copy Image",             icon = "edit-copy-symbolic",            accel = "Ctrl+C",       disabled = not has_file },
-            { id = "copy_path",  label = "Copy File Path",         icon = "edit-copy-symbolic",            accel = "Ctrl+Shift+C", disabled = (view_mode == "welcome") },
-            { id = "icons",      label = "Browse System Icons",    icon = "image-x-generic-symbolic" },
-            { id = "open_code",  label = "Open in Code",           icon = "accessories-text-editor-symbolic", accel = "Ctrl+E",    disabled = not is_vex_text },
-            { id = "files",      label = "Show in Files",          icon = "folder-open-symbolic",                                  disabled = not has_file },
-            { id = "close",      label = "Close Window",           icon = "window-close-symbolic",         accel = "Ctrl+W" }
+            { id = "reload",      label = "Reload File",         icon = "view-refresh-symbolic",            accel = "F5",           disabled = not has_file },
+            { id = "copy_image",  label = "Copy Image",          icon = "edit-copy-symbolic",               accel = "Ctrl+C",       disabled = not has_file },
+            { id = "copy_path",   label = "Copy File Path",      icon = "edit-copy-symbolic",               accel = "Ctrl+Shift+C", disabled = (view_mode == "welcome") },
+            { id = "icons",       label = "Browse System Icons", icon = "image-x-generic-symbolic" },
+            { id = "open_code",   label = "Open in Code",        icon = "accessories-text-editor-symbolic", accel = "Ctrl+E",       disabled = not is_vex_text },
+            { id = "files",       label = "Show in Files",       icon = "folder-open-symbolic",                                     disabled = not has_file },
+            { separator = true },
+            { id = "preferences", label = "Preferences…",        icon = "preferences-system-symbolic",      accel = "Ctrl+," },
+            { id = "close",       label = "Close Window",        icon = "window-close-symbolic",            accel = "Ctrl+W" }
         }
     })
 end
@@ -1180,14 +1284,6 @@ function on_menu_action(action_id)
         on_zoom_fit()
     elseif action_id == "zoom_100" then
         on_zoom_100()
-    elseif action_id == "zoom_in" then
-        on_zoom_in()
-    elseif action_id == "zoom_out" then
-        on_zoom_out()
-    elseif action_id == "checker" then
-        on_toggle_checker()
-    elseif action_id == "info" then
-        on_toggle_info()
     elseif action_id == "reload" then
         on_reload()
     elseif action_id == "copy_image" then
@@ -1200,6 +1296,10 @@ function on_menu_action(action_id)
         on_open_in_code()
     elseif action_id == "files" then
         on_show_in_files()
+    elseif action_id == "preferences" then
+        if app ~= nil and app.open_preferences ~= nil then
+            app:open_preferences()
+        end
     elseif action_id == "close" then
         ui_close()
     end
@@ -1213,6 +1313,10 @@ function on_key(key, mods)
 
     if ctrl and k == "o" then
         on_open()
+    elseif ctrl and k == "," then
+        if app ~= nil and app.open_preferences ~= nil then
+            app:open_preferences()
+        end
     elseif ctrl and (k == "w" or k == "q") then
         ui_close()
     elseif ctrl and shift and k == "c" then
@@ -1312,8 +1416,7 @@ function on_drop(offer, x_pt, y_pt)
                 sibling_idx = 0
                 active_media = build_media_record("", "Dropped Media", "Dropped Image", ext, rec_res, sz)
                 last_error = nil
-                zoom_mode = "fit"
-                zoom_idx = compute_fit_zoom_idx()
+                apply_initial_zoom()
                 view_mode = "canvas"
                 ui_set_active("stage-stack", "page-canvas")
                 render_canvas_view()
@@ -1348,7 +1451,197 @@ function on_appearance_changed(theme, accent, scale_q16)
     end
 end
 
+-- ---- Global Menu Bar & Multi-Window Preferences (`app:menu`) ----
+
+local function setup_global_menu()
+    if app == nil or app.menu == nil then
+        return
+    end
+
+    local pref_backdrop = {
+        section = "Canvas",
+        key = "backdrop",
+        label = "Canvas Backdrop",
+        description = "Background surface behind transparent images and vectors",
+        type = "choice",
+        options = BACKDROP_LABELS,
+        value = backdrop_mode,
+        on_change = function(idx)
+            set_backdrop_mode(idx or 0, false)
+        end,
+    }
+    local pref_default_zoom = {
+        key = "default_zoom",
+        label = "Default Zoom",
+        description = "Initial zoom level when opening a new image",
+        type = "choice",
+        options = DEFAULT_ZOOM_LABELS,
+        value = (default_zoom_mode == "100") and 1 or 0,
+        on_change = function(idx)
+            default_zoom_mode = (idx == 1) and "100" or "fit"
+            sync_pref_items()
+            save_prefs()
+            if view_mode == "canvas" then
+                if default_zoom_mode == "100" then
+                    on_zoom_100()
+                else
+                    on_zoom_fit()
+                end
+            end
+        end,
+    }
+    local pref_show_info = {
+        section = "Interface & Navigation",
+        key = "show_info",
+        label = "Show Properties Inspector",
+        description = "Display image metadata, dimensions, and backdrop controls",
+        type = "switch",
+        value = (inspector_open == true),
+        on_change = function(v)
+            inspector_open = (v == true)
+            sync_inspector_visibility()
+            if inspector_open then
+                update_inspector()
+            end
+            sync_pref_items()
+            sync_menu_state()
+            save_prefs()
+        end,
+    }
+    local pref_loop_gallery = {
+        key = "loop_gallery",
+        label = "Loop Gallery Navigation",
+        description = "Wrap around to the first or last image at folder ends",
+        type = "switch",
+        value = (loop_gallery == true),
+        on_change = function(v)
+            loop_gallery = (v == true)
+            update_action_bar()
+            sync_pref_items()
+            save_prefs()
+        end,
+    }
+
+    pref_items = {
+        backdrop = pref_backdrop,
+        default_zoom = pref_default_zoom,
+        show_info = pref_show_info,
+        loop_gallery = pref_loop_gallery,
+    }
+
+    app:menu({
+        single_window = true,
+        preferences = {
+            title = "Image Viewer Preferences",
+            width = 480,
+            height = 380,
+            items = {
+                pref_backdrop,
+                pref_default_zoom,
+                pref_show_info,
+                pref_loop_gallery,
+            },
+        },
+        help = {
+            title = "Image Viewer Help",
+            sections = {
+                {
+                    heading = "Supported Formats",
+                    body = "View PNG, JPEG, and QOI raster images, VEX v1 vector graphics, and .app bundle icons at full Retina clarity. Drag and drop any image onto the canvas to open it.",
+                },
+                {
+                    heading = "Zoom & Backdrop",
+                    body = "Press + or - to zoom, 0 to Fit to Window, 1 for Actual Size (100%), and T to toggle the transparency grid. Customize default zoom and backdrop in Preferences (Ctrl+,).",
+                },
+                {
+                    heading = "Gallery Navigation",
+                    body = "Use Left and Right arrow keys (or Space / Backspace) to step through images in natural order, and Home / End to jump to the first or last image.",
+                },
+            },
+        },
+        standard = {
+            file = {
+                open = {
+                    label = "Open File...",
+                    shortcut = "Ctrl+O",
+                    on_action = function() on_open() end,
+                },
+                close_window = {
+                    label = "Close Window",
+                    shortcut = "Ctrl+W",
+                    on_action = function() ui_close() end,
+                },
+            },
+            edit = {
+                undo = false,
+                redo = false,
+                cut = false,
+                paste = false,
+                select_all = false,
+                copy = {
+                    label = "Copy Image",
+                    shortcut = "Ctrl+C",
+                    on_action = function() on_copy_image() end,
+                },
+            },
+            view = {
+                zoom_in = {
+                    label = "Zoom In",
+                    shortcut = "Ctrl++",
+                    on_action = function() on_zoom_in() end,
+                },
+                zoom_out = {
+                    label = "Zoom Out",
+                    shortcut = "Ctrl+-",
+                    on_action = function() on_zoom_out() end,
+                },
+                zoom_reset = {
+                    label = "Zoom to Fit",
+                    shortcut = "Ctrl+0",
+                    on_action = function() on_zoom_fit() end,
+                },
+                sidebar = {
+                    label = "Image Properties",
+                    shortcut = "Ctrl+I",
+                    checked = (inspector_open == true),
+                    on_action = function() on_toggle_info() end,
+                },
+                refresh = {
+                    label = "Reload File",
+                    shortcut = "F5",
+                    on_action = function() on_reload() end,
+                },
+            },
+        },
+        menus = {
+            {
+                id = "image",
+                title = "Image",
+                items = {
+                    { id = "prev", label = "Previous Image", shortcut = "Left", on_action = function() on_prev() end },
+                    { id = "next", label = "Next Image", shortcut = "Right", on_action = function() on_next() end },
+                    { id = "first", label = "First Image", shortcut = "Home", on_action = function() on_first() end },
+                    { id = "last", label = "Last Image", shortcut = "End", on_action = function() on_last() end },
+                    { separator = true },
+                    { id = "zoom_fit", label = "Zoom to Fit", shortcut = "0", on_action = function() on_zoom_fit() end },
+                    { id = "zoom_100", label = "Actual Size (100%)", shortcut = "1", on_action = function() on_zoom_100() end },
+                    { id = "checker", label = "Transparency Grid", shortcut = "T", checked = (backdrop_mode == 0), on_action = function() on_toggle_checker() end },
+                    { separator = true },
+                    { id = "copy_path", label = "Copy File Path", shortcut = "Ctrl+Shift+C", on_action = function() on_copy_path() end },
+                    { id = "icons", label = "Browse System Icons", on_action = function() on_browse_icons() end },
+                    { id = "open_code", label = "Open in Code", shortcut = "Ctrl+E", on_action = function() on_open_in_code() end },
+                    { id = "show_files", label = "Show in Files", on_action = function() on_show_in_files() end },
+                },
+            },
+        },
+    })
+    last_menu_checker = (backdrop_mode == 0)
+    last_menu_sidebar = (inspector_open == true)
+    menu_ready = true
+end
+
 local function startup_init()
+    load_prefs()
     local info = ui_sys_info()
     if info ~= nil and info.theme ~= nil then
         apply_theme(info.theme == 1)
@@ -1359,17 +1652,21 @@ local function startup_init()
         local arg_path = app:launch_arg()
         if type(arg_path) == "string" and arg_path ~= "" then
             open_gfs_path(arg_path, true)
+            setup_global_menu()
             return
         end
     end
     if try_open_dir_sample("/Home/Pictures") then
+        setup_global_menu()
         return
     end
     if try_open_dir_sample("/Home") then
+        setup_global_menu()
         return
     end
     current_dir = "/Home"
     enter_welcome_state()
+    setup_global_menu()
 end
 
 startup_init()
